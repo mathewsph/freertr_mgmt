@@ -1,0 +1,27 @@
+from flask import Flask
+import os
+import subprocess
+
+app = Flask(__name__)
+router_iface_ip = "10.255.255.254"
+
+@app.route('/')
+def hello():
+    result = subprocess.run(["ls", "-l"], capture_output=True, text=True)
+    result = (result.stdout)
+    return result
+
+@app.route('/router_config/')
+def router_config():
+    config = subprocess.run(["./cmd/show_running-config.exp", router_iface_ip], capture_output=True, text=True)
+    config = (config.stdout)
+    return config
+
+@app.route('/router_interfaces/')
+def router_interfaces():
+    config = subprocess.run(["./cmd/show_interfaces.exp", router_iface_ip], capture_output=True, text=True)
+    config = (config.stdout)
+    return config
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)

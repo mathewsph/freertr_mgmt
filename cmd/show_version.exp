@@ -1,0 +1,31 @@
+#!/usr/bin/expect -f
+
+set timeout 5
+
+# Verifica se foi passado um argumento (IP)
+if {[llength $argv] != 1} {
+    puts "Uso: ./script.exp <IP_DO_ROTEADOR>"
+    exit 1
+}
+
+# Captura o IP passado como argumento
+set host [lindex $argv 0]
+set user "freertr"
+set pass "freertr"
+
+spawn telnet $host
+expect {
+    "username:" { send "$user\r" }
+}
+expect "password:" { send "$pass\r" }
+
+# Espera o prompt do CLI para rodar comandos
+expect "*>"
+send "terminal length 0\r"
+send "show version\r"
+
+# Aguarda a saída do comando e depois sai
+expect "*>"
+send "exit\r"
+
+expect eof
